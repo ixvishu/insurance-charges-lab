@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the model works · Insurance charges</title>
+<meta name="description" content="Trace the data, learn the math, and check the errors of linear regression, a decision tree and a random forest.">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<header>
+  <div class="topnav">
+    <div class="brand eyebrow"><svg viewBox="0 0 30 25" aria-hidden="true"><path d="M2 23V13h6v10zm10 0V1h6v22zm10 0V8h6v15z" fill="currentColor"/></svg>Applied machine learning &nbsp; / &nbsp; Regression</div>
+    <nav class="navlinks" aria-label="Site"><a id="return" href="../">Predictor</a><a href="./" aria-current="page">How it works</a></nav>
+  </div>
+  <div class="intro"><div><h1>How the model works</h1>
+    <p>Follow one medical charge from raw data to a prediction. Change an input to see the math update.</p></div>
+    <button id="play" class="primary" type="button">Play walkthrough</button>
+  </div>
+  <nav id="steps" aria-label="Calculation stages"></nav>
+</header>
+<main>
+  <aside aria-label="Current profile">
+    <div class="summary">
+      <div class="eyebrow">Random forest estimate</div>
+      <output id="answer" aria-live="polite"></output>
+      <div id="origin"></div>
+    </div>
+    <div class="inputs">
+      <label>Test example <select id="record"></select></label>
+      <details id="editor" open>
+        <summary>Edit the six inputs</summary>
+        <form id="inputs">
+          <label>Age <input id="age" type="number" min="18" max="64" required></label>
+          <label>BMI <input id="bmi" type="number" min="15.96" max="53.13" step=".001" required></label>
+          <label>Children <select id="children"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+          <label>Smoker <select id="smoker"><option>No</option><option>Yes</option></select></label>
+          <label>Sex <select id="sex"><option>Male</option><option>Female</option></select></label>
+          <label>US region <select id="region"><option>Northeast</option><option>Northwest</option><option>Southeast</option><option>Southwest</option></select></label>
+        </form>
+      </details>
+      <div id="invalid" role="alert" hidden>Use a whole age from 18 to 64 and a BMI from 15.96 to 53.13 with up to three decimals.</div>
+      <button type="button" id="restore">Restore example</button>
+      <p class="small">Try changing the age from 49 to 30. Inputs stay in this tab. Use fictional examples.</p>
+    </div>
+  </aside>
+  <div id="work">
+    <div id="quick"><span id="mini"></span><button id="edit">Edit inputs</button><button id="pause" hidden>Pause</button></div>
+    <section id="lesson" aria-labelledby="stageTitle"></section>
+    <div class="pager"><button type="button" id="back">Previous</button><span id="progress" aria-live="polite"></span><button type="button" id="next" class="primary">Next</button></div>
+  </div>
+</main>
+<footer><p>Based on the <a href="https://github.com/stedy/Machine-Learning-with-R-datasets/blob/master/insurance.csv">insurance teaching dataset</a> for <em>Machine Learning with R</em>. All amounts are US dollars. This is a classroom exercise about medical charges, separate from premiums and coverage decisions.</p>
+<details><summary>What runs in the browser?</summary>
+<p>Python and scikit-learn prepared the split, bootstrap draws, fitted trees and out-of-fold predictions with seed 42. This page recalculates encoding, least squares, split comparisons, tree paths, ensemble averages and error metrics in JavaScript. You can also train a new decision tree locally. Editing a profile runs inference using existing rules. The validation and final test scores stay tied to the original run.</p>
+<p>Inspect the <a href="math.js">calculation code</a> or the <a href="../lab-data.js">public teaching examples and fold predictions</a>. Values in tables are rounded for readability. Computations use the underlying precision.</p></details>
+</footer>
+<noscript>Enable JavaScript to run the interactive model calculations.</noscript>
+<script src="../model.js"></script><script src="../lab-data.js"></script>
+<script src="math.js"></script><script src="lab.js"></script>
+</body></html>

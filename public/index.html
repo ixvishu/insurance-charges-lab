@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predicting insurance charges · Interactive example</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#112f43;--slate:#486276;--teal:#006e65;--mint:#d9f3e9;--rule:#cfddd9;--tint:#edf3f1;--hot:#ad4319}
+body{margin:0;background:#f5f7f4;color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+header,main,footer{max-width:1120px;margin:auto;padding:0 24px}
+header{padding-top:32px;padding-bottom:22px}
+h1,h2,p,h3{margin:0}
+h1{font:normal clamp(32px,4.5vw,54px)/1.18 Georgia,serif;letter-spacing:-.03em;margin:6px 0 8px}
+h2{font-size:21px;font-weight:650;letter-spacing:-.02em;margin-bottom:12px}
+h3{font-size:17px;margin-bottom:8px}
+p{color:var(--slate);max-width:80ch}
+small,.eyebrow{color:var(--teal);font-size:12px;letter-spacing:.115em;font-weight:750;text-transform:uppercase}
+.brand{display:flex;align-items:center;gap:11px}
+.topnav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.navlinks{display:flex;gap:5px;background:#e5eeeb;border-radius:10px;padding:4px}
+.navlinks a{font-size:15px;line-height:24px;text-decoration:none;font-weight:650;color:var(--ink);padding:7px 15px;border-radius:7px}
+.navlinks a[aria-current],.navlinks a:hover{background:white;color:var(--teal)}
+#trace{display:inline-flex;font-weight:650;color:#96f1d8;align-items:center;margin-top:15px;text-underline-offset:4px}
+select{appearance:none;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23112f43' stroke-width='1.7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:16px}
+.brand svg{width:29px;height:24px}
+main{display:grid;grid-template-columns:34% 1fr;gap:22px;align-items:start}
+.block{padding:23px 26px;background:white;border:1px solid var(--rule);border-radius:15px;min-width:0}
+.field{display:block;font-size:14px;font-weight:600}
+.fields{display:grid;gap:17px}
+.range{display:flex;justify-content:space-between;align-items:center}
+input[type=range]{display:block;margin:10px 0 0;width:100%;accent-color:var(--teal);cursor:pointer}
+select,input[type=number],button{font:inherit;color:inherit;border-radius:7px;min-height:40px;padding:7px 10px;border:1px solid #adc0c4;background:white}
+select,input[type=number]{width:100%;margin-top:5px;font-size:16px;font-weight:400}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+button,select{cursor:pointer}
+button{font-size:14px;font-weight:650;transition:background .15s}
+button:hover{background:var(--tint)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #c57427;outline-offset:3px}
+output{font-size:19px;font-weight:700;color:var(--teal)}
+.tip{margin-top:20px;font-size:14px;padding-top:16px;border-top:1px solid var(--rule)}
+.tip strong{color:var(--ink)}
+#reset{width:100%;margin-top:6px}
+#prediction{background:var(--ink);color:white;border:0;padding:23px 26px}
+#prediction .eyebrow{color:#86e5cc}
+#prediction p{color:#d3e4ea;font-size:15px}
+#value{font-size:clamp(35px,4.3vw,50px);line-height:1.35;letter-spacing:-.035em;margin:3px 0 5px;color:white;display:block}
+#reveal{background:var(--mint);color:var(--ink);border:0;flex-shrink:0}
+#reveal:hover{background:#acf0d6}
+[hidden]{display:none !important}
+#right{display:grid;gap:18px;min-width:0}
+#actual{border-top:1px solid #476372;padding-top:12px;margin-top:13px}
+.topline{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+#switch{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+#switch button{flex:1 1 auto;padding:7px 12px;font-size:14px;border:1px solid var(--rule)}
+#switch [aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}
+#explain p{font-size:15px}
+#chart{width:100%;margin:14px auto 4px;display:block;height:116px}
+.caption{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--slate)}
+#average{border-bottom:2px dashed var(--hot);font-weight:650;color:var(--hot)}
+.line{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--rule);padding:7px 0;font-size:15px}
+.line:last-child{border:0}
+.line b{color:var(--teal)}
+.call{font-size:15px;padding:12px 14px;background:var(--tint);border-radius:7px;margin-top:15px}
+#invalid{color:var(--hot);font-size:14px}
+footer{font-size:13px;color:var(--slate);padding-top:20px;padding-bottom:28px}
+footer a{color:var(--teal)}
+@media(max-width:850px){main{grid-template-columns:37% 1fr;gap:13px}.two{gap:9px}.block,#prediction{padding:18px}header,main,footer{padding-left:16px;padding-right:16px}}
+@media(max-width:720px){main{grid-template-columns:1fr}.fields{grid-template-columns:1fr 1fr;gap:12px}.fields .two,.span,#reset,#invalid{grid-column:1/-1}.tip{margin-top:12px;padding-top:10px}.block,#prediction{padding:17px}header{padding-top:20px;padding-bottom:16px}#switch button{padding:6px}select,input[type=number],button{min-height:44px}.field{min-width:0}#value{font-size:40px}.line{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header>
+<div class="topnav">
+<div class="brand eyebrow"><svg viewBox="0 0 30 25" aria-hidden="true"><path d="M2 23V13h6v10zm10 0V1h6v22zm10 0V8h6v15z" fill="currentColor"/></svg>Applied machine learning &nbsp; / &nbsp; Regression</div>
+<nav class="navlinks" aria-label="Site"><a href="./" aria-current="page">Predictor</a><a href="./working/">How it works</a></nav></div>
+<h1>Predicting insurance charges</h1>
+<p>Follow one record through three models. Reveal the charge, then try a new age.</p>
+</header>
+<main>
+<section class="block">
+<h2>1. Start with six inputs</h2>
+<form id="profile" class="fields" autocomplete="off">
+<label class="field span"><span class="range">Age in years <output id="agelabel" for="age">49</output></span>
+<input id="age" type="range" min="18" max="64" value="49"></label>
+<label class="field span"><span class="range">Children covered <output id="kidlabel" for="children">0</output></span>
+<input id="children" type="range" min="0" max="5" value="0"></label>
+<div class="two">
+<label class="field">Body mass index<input type="number" required id="bmi" value="22.515" min="15.96" max="53.13" step="0.001"></label>
+<label class="field">Sex in dataset<select id="sex"><option>Male</option><option>Female</option></select></label>
+</div>
+<label class="field">Smoker<select id="smoker"><option>No</option><option>Yes</option></select></label>
+<label class="field">US region<select id="region"><option>Northeast</option><option>Northwest</option><option>Southeast</option><option>Southwest</option></select></label>
+<div id="invalid" role="alert" hidden>Use a BMI from 15.96 to 53.13 with up to three decimal places.</div>
+<button type="button" id="reset">Restore test record</button>
+</form>
+<p class="tip"><strong>Try it in class.</strong> Change age from 49 to 30. Compare the questions in the decision tree. Then select the forest to see how 100 estimates combine.</p>
+</section>
+<div id="right">
+<section class="block" id="prediction">
+<div class="eyebrow">2. Random forest estimate · USD</div>
+<div class="topline"><output id="value" aria-live="polite"></output><button type="button" id="reveal" aria-expanded="false" aria-controls="actual">Reveal actual charge</button></div>
+<p id="delta"></p>
+<p id="actual" hidden></p>
+<a id="trace" href="./working/#encoding">See this prediction step by step</a>
+</section>
+<section class="block" id="explain">
+<h2>3. How does each model work?</h2>
+<div id="switch" role="group" aria-label="Inspect a model">
+<button data-id="forest" aria-pressed="true">Random forest</button>
+<button data-id="tree" aria-pressed="false">Decision tree</button>
+<button data-id="linear" aria-pressed="false">Linear regression</button>
+</div>
+<div id="content">
+<section id="forest">
+<p>Each tree learns from a different sample of training rows. Each bar below shows one tree's estimate, ordered from lowest to highest. The dashed line marks their mean.</p>
+<svg id="chart" preserveAspectRatio="none" viewBox="0 0 600 116" aria-label="One hundred tree estimates in ascending order" role="img"></svg>
+<div class="caption"><span id="low"></span><span id="average"></span><span id="high"></span></div>
+<div class="call" id="calculation"></div>
+</section>
+<section id="tree" hidden>
+<p>This separate three-level tree follows one path. Each question narrows the training examples to a smaller group.</p>
+<div id="route"></div><div class="call" id="leaf"></div>
+</section>
+<section id="linear" hidden>
+<p>Begin with the intercept. Multiply each input by its learned weight, then add the contributions. The categories use 0 or 1 switches.</p>
+<div id="terms"></div><div class="call" id="total"></div>
+</section>
+</div>
+</section>
+</div>
+</main>
+<footer>Classroom example using the <a href="https://github.com/stedy/Machine-Learning-with-R-datasets/blob/master/insurance.csv">insurance teaching dataset</a>. The model estimates medical charges billed to insurance. Use fictional inputs only. Changes show associations and cannot establish cause. Keep this exercise separate from pricing or coverage decisions. All calculations run locally.</footer>
+<script src="./model.js"></script>
+<script>
+const el=id=>document.getElementById(id);
+const money=v=>v.toLocaleString('en-US',{style:'currency',currency:'USD'});
+const row=(k,v)=>'<div class="line"><span>'+k+'</span><b>'+v+'</b></div>';
+const buttons=Array.from(document.querySelectorAll('#switch button'));
+const select=mode=>buttons.forEach(b=>{
+  const on=b.dataset.id===mode;
+  b.setAttribute('aria-pressed',String(on));el(b.dataset.id).hidden=!on;
+});
+buttons.forEach(b=>b.onclick=()=>select(b.dataset.id));
+function infer(t,x,explain=false){
+  let i=0,steps='';
+  while(t[i].length===4){
+    const [j,cut,l,r]=t[i], ans=Math.fround(x[j])<=cut;
+    if(explain){
+      const q=j===4?'Is the smoker field “yes”?':(['Is age','Is BMI','Are children'][j]+' ≤ '+Number(cut.toFixed(4))+'?');
+      steps+=row(q,(j===4?!ans:ans)?'Yes':'No');
+    }
+    i=ans?l:r;
+  }
+  if(explain){
+    el('route').innerHTML=steps;
+    el('leaf').textContent='Leaf prediction = average charge of '+t[i][1]+' training rows = '+money(t[i][0]);
+  }
+  return t[i][0];
+}
+function reveal(yes){
+  el('reveal').setAttribute('aria-expanded',String(yes));
+  el('reveal').textContent=yes?'Hide actual charge':'Reveal actual charge';
+  el('actual').hidden=!yes;
+}
+function update(){
+  el('agelabel').value=el('age').value;el('kidlabel').value=el('children').value;
+  reveal(false);
+  const ok=el('bmi').validity.valid;
+  el('invalid').hidden=ok;el('content').hidden=!ok;el('reveal').hidden=!ok;
+  if(!ok){el('delta').textContent='Check the BMI field to continue.';el('value').value='—';return}
+  const region=el('region').selectedIndex;
+  const x=[+el('age').value,+el('bmi').value,+el('children').value,Number(el('sex').value==='Male'),el('smoker').selectedIndex,+ (region===1),+ (region===2),+ (region===3)];
+  const original=x.every((v,i)=>v===model.case[i]);
+  const v=model.forest.map(t=>infer(t,x)).sort((a,b)=>a-b);
+  const sum=v.reduce((a,b)=>a+b,0), y=sum/v.length;
+  el('value').value=money(y);el('reveal').hidden=!original;
+  const diff=y-model.original;
+  el('delta').textContent=original?'The model has seen only the six inputs for this test record.':(Math.abs(diff)<0.005?'Same estimate as the original.':money(Math.abs(diff))+(diff<0?' lower':' higher')+' than the original estimate.')+' This edited example has no known charge.';
+  el('actual').textContent='Recorded charge '+money(model.actual)+'  ·  The forest overestimated by '+money(Math.abs(y-model.actual))+'.';
+  const h=a=>a/v[v.length-1]*110;
+  el('chart').innerHTML=v.map((a,i)=>'<rect x="'+(i*6)+'" y="'+(116-h(a))+'" width="4.6" height="'+h(a)+'" fill="#18877d"><title>Rank '+(i+1)+' · '+money(a)+'</title></rect>').join('')+'<path d="M0 '+(116-h(y))+'H600" fill="none" stroke="#a83b13" stroke-width="2.8" stroke-dasharray="7 3"/>';
+  el('low').textContent='Low '+money(v[0]);el('high').textContent='High '+money(v[v.length-1]);
+  el('average').textContent='Mean '+money(y);
+  el('calculation').textContent='Total of all trees ÷ 100 = '+money(sum)+' ÷ 100 ≈ '+money(y);
+  infer(model.tree,x,true);
+  const pieces=model.weights.map((w,i)=>w*x[i]);
+  const items=[model.intercept,...pieces.slice(0,3),pieces.slice(3).reduce((a,b)=>a+b,0)];
+  el('terms').innerHTML=items.map((n,i)=>row(['Starting amount','Age','Body mass index','Children','Sex, smoking and region'][i],money(n))).join('');
+  el('total').textContent='Linear estimate = '+money(items.reduce((a,b)=>a+b,0))+' (using unrounded values)';
+}
+el('reveal').onclick=()=>reveal(el('actual').hidden);
+el('reset').onclick=()=>{HTMLFormElement.prototype.reset.call(el('profile'));update()};
+el('profile').onsubmit=e=>e.preventDefault();
+el('profile').addEventListener('input',update);
+function transferProfile(){
+  if(!el('bmi').validity.valid) return;
+  try{sessionStorage.setItem('insurance-profile',JSON.stringify(['age','sex','bmi','children','smoker','region'].map(k=>el(k).value)))}catch{}
+}
+document.querySelectorAll('a[href*="working/"]').forEach(link=>link.addEventListener('click',transferProfile));
+try{
+ const saved=JSON.parse(sessionStorage.getItem('insurance-return')||'null');
+ sessionStorage.removeItem('insurance-return');
+ if(saved && saved.length===6){
+   ['age','sex','bmi','children','smoker','region'].forEach((k,i)=>{el(k).value=saved[i]});
+   if(!el('profile').checkValidity()) HTMLFormElement.prototype.reset.call(el('profile'));
+ }
+}catch{}
+
+update();
+</script>
+</body>
+</html>
